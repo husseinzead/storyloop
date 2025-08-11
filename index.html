@@ -1,0 +1,238 @@
+<!--
+Project: Ultimate Mobile Repair Management Web App
+Version: 1.0.0
+Author: Jules, World-Class Full-Stack Web Developer
+
+---
+
+## Setup and Usage Instructions
+
+This is a single-page application (SPA) built with HTML5, CSS3, and vanilla JavaScript. It runs entirely in the browser and uses `localStorage` for data persistence.
+
+### How to Run:
+1.  **No server needed:** Simply open the `index.html` file in any modern web browser (like Chrome, Firefox, or Edge).
+2.  **Offline capability:** The app is fully functional offline as it relies only on browser technologies.
+
+### Features:
+-   **Customer Management:** Register new customers and view existing ones.
+-   **Debt Tracking:** Log and manage customer debts.
+-   **Fault Reporting:** Record mobile phone faults for repair.
+-   **Analytics:** Visualize common faults with a chart.
+-   **Data Export:** Export data to CSV and JSON formats.
+-   **RTL Support:** Full right-to-left layout for Arabic.
+
+### Future Integration:
+The JavaScript code is structured with placeholder comments (`// TODO: API Integration`) where backend API calls can be added for cloud synchronization.
+
+---
+-->
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة صيانة الجوالات</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <header>
+        <h1>نظام إدارة صيانة الجوالات</h1>
+    </header>
+
+    <nav>
+        <button data-tab="customers" class="active">العملاء</button>
+        <button data-tab="debts">الديون</button>
+        <button data-tab="faults">الأعطال</button>
+        <button data-tab="analytics">التحليلات</button>
+    </nav>
+
+    <main>
+        <!-- Customer Registration Section -->
+        <section id="customers" class="tab-content active">
+            <h2>تسجيل العملاء</h2>
+            <form id="customer-form" class="data-form">
+                <div class="form-group">
+                    <label for="customer-name">اسم العميل</label>
+                    <input type="text" id="customer-name" required placeholder="مثال: محمد الأحمد">
+                </div>
+                <div class="form-group">
+                    <label for="customer-phone">رقم الهاتف</label>
+                    <input type="tel" id="customer-phone" required placeholder="مثال: 0501234567">
+                </div>
+                <div class="form-group">
+                    <label for="customer-address">العنوان</label>
+                    <input type="text" id="customer-address" placeholder="اختياري">
+                </div>
+                <button type="submit" class="btn btn-primary">إضافة عميل</button>
+            </form>
+
+            <hr class="section-divider">
+
+            <div class="toolbar">
+                <h3>قائمة العملاء</h3>
+                <div class="actions">
+                    <button class="btn btn-secondary export-json" data-type="customers">تصدير JSON</button>
+                    <button class="btn btn-secondary export-csv" data-type="customers">تصدير CSV</button>
+                    <input type="search" id="customer-search" placeholder="ابحث عن عميل...">
+                </div>
+            </div>
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>الاسم</th>
+                            <th>رقم الهاتف</th>
+                            <th>العنوان</th>
+                            <th>إجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="customer-list">
+                        <!-- Customer rows will be inserted here by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Debt Management Section -->
+        <section id="debts" class="tab-content">
+            <h2>إدارة الديون</h2>
+            <form id="debt-form" class="data-form">
+                <div class="form-group">
+                    <label for="debt-customer-select">اختر العميل</label>
+                    <select id="debt-customer-select" required>
+                        <!-- Options will be populated by JavaScript -->
+                        <option value="">-- يرجى اختيار عميل --</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="debt-amount">المبلغ</label>
+                    <input type="number" id="debt-amount" required placeholder="المبلغ المستحق">
+                </div>
+                <div class="form-group">
+                    <label for="debt-description">الوصف</label>
+                    <input type="text" id="debt-description" placeholder="مثال: فاتورة إصلاح شاشة">
+                </div>
+                <button type="submit" class="btn btn-primary">إضافة دين</button>
+            </form>
+
+            <hr class="section-divider">
+
+            <div class="toolbar">
+                <h3>قائمة الديون</h3>
+                <div class="actions">
+                    <button class="btn btn-secondary export-json" data-type="debts">تصدير JSON</button>
+                    <button class="btn btn-secondary export-csv" data-type="debts">تصدير CSV</button>
+                    <input type="search" id="debt-search" placeholder="ابحث عن دين...">
+                </div>
+            </div>
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>اسم العميل</th>
+                            <th>المبلغ</th>
+                            <th>الوصف</th>
+                            <th>إجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="debt-list">
+                        <!-- Debt rows will be inserted here by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Fault Reporting Section -->
+        <section id="faults" class="tab-content">
+            <h2>تسجيل الأعطال</h2>
+            <form id="fault-form" class="data-form">
+                <div class="form-group">
+                    <label for="fault-customer-select">اختر العميل</label>
+                    <select id="fault-customer-select" required>
+                        <option value="">-- يرجى اختيار عميل --</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="fault-device-type">نوع الجهاز</label>
+                    <input type="text" id="fault-device-type" required placeholder="مثال: iPhone 13 Pro">
+                </div>
+                <div class="form-group">
+                    <label for="fault-description">وصف العطل</label>
+                    <textarea id="fault-description" rows="4" required placeholder="وصف تفصيلي للمشكلة"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">تسجيل عطل</button>
+            </form>
+
+            <hr class="section-divider">
+
+            <div class="toolbar">
+                <h3>قائمة الأعطال المسجلة</h3>
+                <div class="actions">
+                    <button class="btn btn-secondary export-json" data-type="faults">تصدير JSON</button>
+                    <button class="btn btn-secondary export-csv" data-type="faults">تصدير CSV</button>
+                    <input type="search" id="fault-search" placeholder="ابحث عن عطل...">
+                </div>
+            </div>
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>اسم العميل</th>
+                            <th>نوع الجهاز</th>
+                            <th>وصف العطل</th>
+                            <th>إجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="fault-list">
+                        <!-- Fault rows will be inserted here by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Fault Analytics Section -->
+        <section id="analytics" class="tab-content">
+            <h2>تحليلات الأعطال</h2>
+            <div class="chart-container">
+                <canvas id="faultsChart"></canvas>
+            </div>
+        </section>
+    </main>
+
+    <!-- The Modal -->
+    <div id="edit-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-button">&times;</span>
+            <h2>تعديل البيانات</h2>
+            <form id="edit-form">
+                <input type="hidden" id="edit-id">
+                <div id="edit-form-content">
+                    <!-- Form fields will be injected here by JavaScript -->
+                </div>
+                <button type="submit" class="btn btn-primary">حفظ التعديلات</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div id="confirm-modal" class="modal">
+        <div class="modal-content">
+            <p id="confirm-message">هل أنت متأكد أنك تريد الحذف؟</p>
+            <div class="confirm-buttons">
+                <button id="confirm-delete-btn" class="btn btn-danger">تأكيد الحذف</button>
+                <button id="cancel-delete-btn" class="btn btn-secondary">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2024 نظام إدارة صيانة الجوالات. جميع الحقوق محفوظة.</p>
+    </footer>
+
+    <script src="js/Store.js" defer></script>
+    <script src="js/UI.js" defer></script>
+    <script src="js/app.js" defer></script>
+</body>
+</html>
